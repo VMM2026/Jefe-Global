@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0E1A2E">
+<title>Jefe Global: Imperio Idle</title>
+<link rel="preload" href="fonts/pixelify-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/silkscreen-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-scene="office">
+<!-- v3.9: pantalla de carga (se quita sola cuando el juego está listo: window.__bootDone en main.js) -->
+<div id="boot" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100">
+  <style>
+  #boot{position:fixed;inset:0;z-index:100000;overflow:hidden;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#05050C;transition:opacity .45s ease}
+  #boot.out{opacity:0;pointer-events:none}
+  #boot .bt-art{position:absolute;inset:0 0 128px 0;background:#05050C url(img/boot.png) center bottom/cover no-repeat;animation:btZoom 6s ease-out both}
+  @keyframes btZoom{from{transform:scale(1.08)}}
+  #boot .bt-coin{position:absolute;z-index:1;top:-30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3B0,#FFC21A 45%,#C46A00);box-shadow:inset 0 -2px 0 rgba(120,60,0,.5);animation:btFall linear infinite}
+  @keyframes btFall{to{transform:translateY(115vh) rotate(540deg)}}
+  /* logotipo */
+  #boot .bt-logo{position:absolute;z-index:2;left:50%;top:calc(14px + env(safe-area-inset-top));width:min(360px,88vw);transform:translateX(-50%);filter:drop-shadow(0 8px 18px rgba(0,0,0,.6));animation:btLogo .8s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes btLogo{from{transform:translateX(-50%) scale(.4);opacity:0}}
+  /* panel inferior con la barra */
+  #boot .bt-low{position:absolute;left:0;right:0;bottom:0;height:128px;padding:16px 0 env(safe-area-inset-bottom);box-sizing:content-box;z-index:3;
+    background:#0A0A14;border-top:2px solid #C9962A;display:flex;flex-direction:column;align-items:center}
+  #boot .bt-row{width:min(320px,84vw);display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:7px}
+  #boot .bt-stage{font:600 12.5px system-ui;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+  #boot .bt-pct{font:900 22px/1 'Arial Black',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#FFD54A;text-shadow:0 2px 0 #7A3A00,0 0 10px rgba(255,190,40,.45);letter-spacing:-.01em}
+  #boot .bt-pct small{font-size:13px;margin-left:1px;color:#FFE9A0}
+  /* barra con marco metálico dorado, fondo hundido, relleno con rayas en movimiento y punta luminosa */
+  #boot .bt-bar{position:relative;width:min(320px,84vw);height:22px;padding:3px;box-sizing:border-box;border-radius:12px;
+    background:linear-gradient(#FFE9A0,#C98A1E 45%,#7A4A08 55%,#E9B848);box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7)}
+  #boot .bt-track{position:relative;height:100%;border-radius:9px;background:#1A1206;box-shadow:inset 0 3px 5px rgba(0,0,0,.85);overflow:hidden}
+  #boot .bt-track::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.06) calc(10% - 1px) 10%)}
+  #boot .bt-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:9px;transition:width .25s ease-out;
+    background:repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 8px,transparent 8px 16px),linear-gradient(#9BF28E,#3CC23A 50%,#1E8A2A);background-size:23px 23px,100% 100%;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.25);animation:btStripes .6s linear infinite}
+  @keyframes btStripes{to{background-position:23px 0,0 0}}
+  /* tablet y PC: la ilustración entera (sin recortar) centrada, cielo estrellado a los lados y todo más grande */
+  @media (min-aspect-ratio:2/3){
+    #boot{background-color:#05050C;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 140px,rgba(255,255,255,.7),transparent),radial-gradient(1.5px 1.5px at 160px 60px,#fff,transparent),radial-gradient(1px 1px at 230px 190px,rgba(255,230,190,.8),transparent),radial-gradient(1px 1px at 60px 220px,rgba(255,255,255,.5),transparent);background-size:260px 260px}
+    #boot .bt-art{background-color:transparent;background-size:auto 100%;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent) center/calc((100vh - 128px)*.5625) 100% no-repeat;mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent) center/calc((100vh - 128px)*.5625) 100% no-repeat}
+  }
+  @media (min-width:700px) and (min-height:600px){
+    #boot .bt-low{height:150px}
+    #boot .bt-art{bottom:150px}
+    #boot .bt-logo{width:min(460px,40vw);top:24px}
+    #boot .bt-row,#boot .bt-bar{width:min(520px,60vw)}
+    #boot .bt-bar{height:28px}
+    #boot .bt-stage{font-size:15px}
+    #boot .bt-pct{font-size:30px}
+    #boot .bt-tip{font-size:15px;margin-top:16px}
+  }
+  @media (min-width:700px) and (min-height:600px) and (min-aspect-ratio:2/3){
+    #boot .bt-art{-webkit-mask-size:calc((100vh - 150px)*.5625) 100%;mask-size:calc((100vh - 150px)*.5625) 100%}
+  }
+  #boot .bt-fill::after{content:'';position:absolute;right:-2px;top:-4px;bottom:-4px;width:14px;border-radius:50%;background:radial-gradient(rgba(220,255,200,.95),rgba(120,255,120,0) 70%)}
+  #boot .bt-tip{margin:12px 24px 0;text-align:center;font:500 12.5px/1.4 system-ui;color:rgba(255,255,255,.62);transition:opacity .3s}
+  #boot .bt-ver{position:absolute;right:10px;bottom:calc(6px + env(safe-area-inset-bottom));font:600 10px system-ui;color:rgba(255,255,255,.3)}
+  </style>
+  <div class="bt-art"></div>
+  <img class="bt-logo" src="img/logo.png" alt="Jefe Global · Imperio Idle">
+  <div class="bt-low">
+    <div class="bt-row"><span class="bt-stage">Iniciando…</span><span class="bt-pct">0<small>%</small></span></div>
+    <div class="bt-bar"><div class="bt-track"><div class="bt-fill"></div></div></div>
+    <p class="bt-tip"></p><span class="bt-ver">v3.9</span>
+  </div>
+  <script>
+  (function () {
+    var b = document.getElementById('boot'), fill = b.querySelector('.bt-fill'), pct = b.querySelector('.bt-pct'), stage = b.querySelector('.bt-stage'), tip = b.querySelector('.bt-tip');
+    for (var k = 0; k < 12; k++) { var q = document.createElement('i'); q.className = 'bt-coin'; q.style.left = (k * 8.3 + Math.random() * 4) + '%'; q.style.animationDuration = (3 + Math.random() * 3) + 's'; q.style.animationDelay = (-Math.random() * 5) + 's'; var z = 12 + Math.random() * 12; q.style.width = q.style.height = z + 'px'; q.style.opacity = .5 + Math.random() * .4; b.insertBefore(q, b.querySelector('.bt-low')); }
+    var TIPS = ['Consejo: contrata gerentes para que tus plantas cobren solas.', 'Consejo: conquista países para multiplicar tus ingresos.', 'Consejo: sube de rango para desbloquear el yate, el jet y el helicóptero.', 'Consejo: pesca en tu yate, hay más de 50 especies que coleccionar.', 'Consejo: vuelve cada día a por tu regalo diario.', 'Consejo: las fotos del vuelo VIP en Magnagram te dan seguidores.'];
+    var ti = Math.floor(Math.random() * TIPS.length); tip.textContent = TIPS[ti];
+    var tt = setInterval(function () { tip.style.opacity = 0; setTimeout(function () { ti = (ti + 1) % TIPS.length; tip.textContent = TIPS[ti]; tip.style.opacity = 1; }, 300); }, 3000);
+    // carga «de verdad»: avanza a saltos irregulares, con pausas, y cada tramo dice qué está cargando
+    var STAGES = [[0, 'Iniciando…'], [12, 'Cargando tu partida…'], [28, 'Abriendo los mercados…'], [45, 'Construyendo la ciudad…'], [63, 'Contratando a los gerentes…'], [80, 'Contando el dinero…'], [96, '¡Listo, jefe!']];
+    var p = 0, cap = 92, t0 = Date.now(), done = false, shown = -1;
+    function paint() { var v = Math.min(100, Math.floor(p)); if (v === shown) return; shown = v; fill.style.width = v + '%'; pct.firstChild.nodeValue = v; b.setAttribute('aria-valuenow', v);
+      for (var i = STAGES.length - 1; i >= 0; i--) if (v >= STAGES[i][0]) { if (stage.textContent !== STAGES[i][1]) stage.textContent = STAGES[i][1]; break; } }
+    (function tick() {
+      if (done) { p = Math.min(100, p + 4 + Math.random() * 6); } else if (p < cap) { if (Math.random() < .72) p = Math.min(cap, p + Math.random() * (p < 50 ? 7 : 4)); }
+      paint();
+      if (done && p >= 100) { clearInterval(tt); setTimeout(function () { b.classList.add('out'); setTimeout(function () { b.remove(); }, 500); }, 250); return; }
+      setTimeout(tick, done ? 40 : 90 + Math.random() * 260);
+    })();
+    window.__bootDone = function () { if (done) return;
+      var wait = Math.max(0, 1500 - (Date.now() - t0)); setTimeout(function () { done = true; }, wait); };
+    setTimeout(window.__bootDone, 12000);   // por si algo falla, no se queda colgada
+  })();
+  </script>
+</div>
+<canvas id="game" aria-label="Oficina"></canvas>
+
+<header id="hudTop">
+  <div class="board">
+    <i class="bolt tl"></i><i class="bolt tr"></i><i class="bolt bl"></i><i class="bolt br"></i>
+    <div class="row1">
+      <div class="brandbox">
+        <div class="eyebrow-row"><span class="eyebrow" id="hqLabel">Sede</span></div>
+        <div class="brand" id="companyName">Jefe Global</div>
+      </div>
+      <div class="chips">
+        <button class="chip" id="rankChip" type="button" data-ui="rank">Becario</button>
+        <button class="iconbtn" id="achBtn" type="button" data-ui="achievements" aria-label="Logros" data-cap="Logros"><b data-icon="medal" data-size="22"></b><i class="dot" id="achDot" hidden></i></button>
+        <button class="iconbtn" id="gearBtn" type="button" data-ui="settings" aria-label="Opciones" data-cap="Ajustes"><b data-icon="gear" data-size="22"></b></button>
+      </div>
+    </div>
+    <div class="moneybox">
+      <div class="led" id="moneyBox"><span class="led-cap">SALDO<em id="moneyNext"></em></span><span class="led-num"><span id="money">0</span><span class="led-u"><b id="moneySuf"></b><small>€</small></span></span><i class="led-bar"><i id="moneyBar"></i></i><span class="led-gain" id="moneyGain"></span></div>
+      <div class="rate-row"><b id="rate">+0 €/s</b><span class="pill boost" id="boostPill" hidden></span><span class="pill combo" id="comboPill" hidden></span></div>
+      <button class="giftbox" id="dailyBtn" type="button" data-ui="daily" aria-label="Regalo diario"><b data-icon="gift" data-size="30"></b><span>Diario</span><i class="dot" id="dailyDot" hidden></i></button>
+    </div>
+  </div>
+  <div class="ticker" role="button" aria-label="Abrir la bolsa" data-ui="market"><span class="live"><i></i>BOLSA ›</span><div class="tick-in" id="ticker"></div></div>
+  <div class="tasks">
+    <button class="goal" id="goal" type="button" data-ui="goal">
+      <span class="pin" data-icon="map" data-size="20"></span><span class="gp" id="goalP">0 %</span>
+      <span class="gt" id="goalT">Próxima conquista</span>
+      <span class="gbar"><i id="goalB"></i></span><span class="gs" id="goalS"></span>
+    </button>
+    <div class="quest" id="quest">
+      <span class="tape"></span>
+      <span class="qt" id="questT"></span><span class="qbar"><i id="questB"></i></span>
+      <button type="button" class="qclaim" id="questBtn" data-ui="quest"><span id="questR"></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="meme-pop" id="memeOverlay" hidden></div>
+<div class="announce" id="announce" hidden><em class="an-k" id="annK">Última hora</em><div class="an-row"><b id="annIcon"></b><div class="an-tx"><span id="annTitle"></span><small id="annDesc"></small></div></div><i class="an-bar"></i></div>
+<div class="alerts">
+  <button id="eventBanner" class="alert event" type="button" data-ui="event" hidden><i class="al-ico" id="evI"></i><span class="al-tx"><small id="evK">Evento mundial</small><b id="evT"></b></span><em class="al-t" id="evC"></em></button>
+  <button id="bidBanner" class="alert bid" type="button" data-ui="bid" hidden><i class="al-ico" data-icon="trophy" data-size="26"></i><span class="al-tx"><small>Puja rival · toca para comprar</small><b id="bidT"></b></span><em class="al-t" id="bidC"></em></button>
+  <button id="offerBanner" class="alert offer" type="button" data-ui="offer" hidden><i class="al-ico" data-icon="scroll" data-size="26"></i><span class="al-tx"><small>Propuesta de negocio</small><b id="offerT"></b></span><em class="al-t">Ver</em></button>
+</div>
+<div class="city-live" id="cityLive" hidden></div>
+<button id="vipBubble" class="vip" type="button" data-ui="vip" hidden>★ Cliente VIP<small id="vipT">Ver anuncio</small></button>
+
+<footer id="hudBottom">
+  <div class="cb-row"><button type="button" class="site cb-site" id="siteLabel" data-ui="hq" aria-label="Sede central: construir plantas"></button><i class="dot hq-dot" id="hqDot" hidden></i><button type="button" class="city-back" id="cityBack" data-ui="toCity"><span class="cb-ico" data-icon="city" data-size="30"></span><span class="cb-tx"><small>Estás en tu sede</small><b id="cityBackT">Ver la ciudad</b></span><span class="cb-go">Ir a la ciudad ›</span></button></div>
+  <section id="panel"></section>
+  <section id="countryHud" hidden>
+    <button type="button" class="ch-walkbtn" data-ui="walk" id="chWalk"><i data-icon="walk" data-size="26"></i><span>Pasear</span></button>
+    <div class="ch-walk" id="chWalkBar" hidden></div>
+    <div class="ch-head"><span class="ch-flag" id="chFlag"></span><div class="grow"><b id="chName">País</b><small id="chInfo"></small></div><button type="button" class="ch-dn" data-ui="dayNight" id="chDn" aria-label="Hora del país: día o noche"></button><span class="ch-tier" id="chTier"></span></div>
+    <div class="ch-own">
+      <div class="ch-bar" id="chBar"></div>
+      <div class="ch-leg"><span class="me"><i class="me"></i>Tuyas <b id="chMine">0</b><em id="chPct">0 %</em></span><span><i class="fr"></i>Libres <b id="chFree">0</b></span><span><i class="rv"></i>Rivales <b id="chRiv">0</b></span></div>
+    </div>
+    <div class="ch-row">
+      <button type="button" class="ch-collect" data-ui="collectAll" id="chCollect"><span class="cc-ico" data-icon="bag" data-size="34"></span><span class="cc-tx"><small>Recoger · <em id="chRate">0</em></small><b id="chPend">0 €</b></span></button>
+      <button type="button" class="ch-btn" data-ui="enterHq"><i data-icon="office" data-size="20"></i>Sede</button>
+      <button type="button" class="ch-btn hot" data-ui="city"><i data-icon="city" data-size="20"></i>Ciudad</button>
+    </div>
+  </section>
+  <section id="mapHud" class="min" hidden>
+    <button type="button" class="mh-tog" id="mapTog"><span>🏆 Ranking y regiones</span><i>▾</i></button>
+    <div class="legend" id="legend"></div>
+    <div class="regs" id="regs"></div>
+  </section>
+  <nav class="dock">
+    <button class="dk" type="button" data-ui="scene" data-v="office" id="tabOffice" aria-selected="true"><b data-icon="office"></b><span>Oficina</span></button>
+    <button class="dk" type="button" data-ui="scene" data-v="map" id="tabMap" aria-selected="false"><b data-icon="map"></b><span>Mapa</span><i class="dot" id="mapDot" hidden></i></button>
+    <button class="dk rk" type="button" data-ui="ranking" id="rankBtn"><b data-icon="trophy"></b><span id="rankS">Ranking</span></button>
+    <button class="dk ad" type="button" data-ui="boost" id="boostBtn"><em>▶ AD</em><b data-icon="ad"></b><span id="boostS">×2</span></button>
+    <button class="dk mk-dk" type="button" data-ui="market" id="mktBtn" data-lock="market"><b data-icon="chart"></b><span>Bolsa</span><i class="dot" id="mktDot" hidden></i></button>
+    <button class="dk" type="button" data-ui="phone" id="phoneBtn"><b data-icon="phone"></b><span>Móvil</span><i class="dot num" id="phoneBadge" hidden></i></button>
+    <button class="dk bm-dk" type="button" data-ui="bm" id="bmBtn" data-lock="bm"><b data-icon="smuggle"></b><span>Turbio</span><i class="dot" id="bmDot" hidden></i></button>
+  </nav>
+</footer>
+
+<div class="home-scene" id="homeScene" hidden>
+  <div class="hs-top" id="hsTitle"></div>
+  <canvas id="hsCv"></canvas>
+  <div class="hs-bar" id="hsBar"></div>
+</div>
+<div class="drive-ctl" id="driveCtl" hidden>
+  <div class="dc-l"><button type="button" class="dc-b steer" data-dc="left" aria-label="Girar a la izquierda">◀</button></div>
+  <div class="dc-mid"><div class="dc-job" id="dcJob" hidden></div><div class="dc-combo" id="dcCombo" hidden></div><div class="dc-sp"><b id="dcSpeed">0</b><small>km/h</small><i class="dc-nitro"><i id="dcNitro"></i></i></div><button type="button" class="dc-b turbo" data-dc="turbo" aria-label="Turbo"><b data-icon="turbo" data-size="28"></b><small>Turbo</small></button><button type="button" class="dc-b brk" data-dc="brake" aria-label="Frenar y marcha atrás">▼<small>Frenar</small></button></div>
+  <div class="dc-r"><button type="button" class="dc-b steer" data-dc="right" aria-label="Girar a la derecha">▶</button></div>
+</div>
+<div id="onboard" hidden></div>
+<div class="scrim" id="scrim" hidden><div id="modal"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="confetti" aria-hidden="true"></div>
+
+<script type="module" src="js/main.js"></script>
+<script>
+// v3.9: los avisos de abajo (pujas, ofertas…) siempre por encima del panel del país, para no tapar Pasear / Conducir
+(function () { var hud = document.getElementById('countryHud'), de = document.documentElement;
+  function fit() { var on = hud && !hud.hidden && hud.offsetParent, top = on ? Math.min(hud.getBoundingClientRect().top, document.getElementById('chWalk').getBoundingClientRect().top) : 0;
+    if (on && top > 0) de.style.setProperty('--alertBottom', (innerHeight - top + 8) + 'px'); else de.style.removeProperty('--alertBottom'); }
+  if (hud) { new MutationObserver(fit).observe(hud, { attributes: true, attributeFilter: ['hidden', 'class'] }); if (window.ResizeObserver) new ResizeObserver(fit).observe(hud); }
+  addEventListener('resize', fit); setInterval(fit, 1500); })();
+</script>
+</body>
+</html>
